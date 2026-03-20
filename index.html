@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator – Pricing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* QRCG brand */
+            --qrcg-primary: #00BFFF;
+            --qrcg-primary-dark: #009AD6;
+            --qrcg-bg: #F5F8FA;
+            --qrcg-text: #1A2B3C;
+            --qrcg-muted: #53678C;
+
+            /* Bitly brand */
+            --bitly-blue: #0058DD;
+            --bitly-navy: #031F39;
+            --bitly-cream: #FFFDF8;
+            --bitly-orange: #EE6123;
+
+            /* Shared */
+            --card-radius: 16px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.14);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--qrcg-bg);
+            color: var(--qrcg-text);
+            line-height: 1.5;
+        }
+
+        /* ── NAV ────────────────────────────────── */
+        nav {
+            background: #fff;
+            border-bottom: 1px solid #E8ECF0;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--qrcg-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo svg { width: 28px; height: 28px; }
+        .nav-links { margin-left: auto; display: flex; gap: 28px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--qrcg-muted); font-size: 14px; font-weight: 500; }
+        .nav-links a:hover { color: var(--qrcg-text); }
+        .nav-cta {
+            background: var(--qrcg-primary);
+            color: #fff !important;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background .2s;
+        }
+        .nav-cta:hover { background: var(--qrcg-primary-dark); }
+
+        /* ── EXPERIMENT SELECTOR ────────────────── */
+        .experiment-bar {
+            background: linear-gradient(135deg, var(--bitly-navy), #0A3A5E);
+            color: #fff;
+            padding: 14px 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        .experiment-bar strong { color: var(--bitly-orange); }
+        .variant-btn {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .variant-btn:hover, .variant-btn.active {
+            background: var(--bitly-orange);
+            border-color: var(--bitly-orange);
+        }
+
+        /* ── HERO ───────────────────────────────── */
+        .hero {
+            text-align: center;
+            padding: 56px 24px 32px;
+        }
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            font-size: 18px;
+            color: var(--qrcg-muted);
+            max-width: 600px;
+            margin: 0 auto 24px;
+        }
+        .billing-toggle {
+            display: inline-flex;
+            background: #fff;
+            border-radius: 10px;
+            padding: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+        .billing-toggle button {
+            background: none;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--qrcg-muted);
+            transition: all .2s;
+        }
+        .billing-toggle button.active {
+            background: var(--qrcg-primary);
+            color: #fff;
+        }
+        .save-badge {
+            display: inline-block;
+            background: #E6FFF5;
+            color: #00A861;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+
+        /* ── PRICING GRID ──────────────────────── */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px 60px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: var(--card-radius);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid transparent;
+            position: relative;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+
+        .card.featured {
+            border-color: var(--qrcg-primary);
+            box-shadow: var(--shadow-md);
+        }
+        .card.bundle {
+            border-color: var(--bitly-blue);
+            background: linear-gradient(180deg, #F0F6FF 0%, #fff 40%);
+            box-shadow: var(--shadow-lg);
+        }
+        .card.bundle-upgrade {
+            border-color: var(--bitly-blue);
+            background: linear-gradient(180deg, #F0F6FF 0%, #fff 40%);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .badge {
+            position: absolute;
+            top: -13px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .badge.popular { background: var(--qrcg-primary); color: #fff; }
+        .badge.best-value { background: var(--bitly-blue); color: #fff; }
+        .badge.new { background: var(--bitly-orange); color: #fff; }
+
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .plan-desc {
+            font-size: 13px;
+            color: var(--qrcg-muted);
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 44px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .price .currency { font-size: 22px; vertical-align: top; line-height: 2.4; }
+        .price .period { font-size: 14px; font-weight: 500; color: var(--qrcg-muted); }
+        .price-note {
+            font-size: 12px;
+            color: var(--qrcg-muted);
+            margin-bottom: 20px;
+        }
+        .price-note .original {
+            text-decoration: line-through;
+            color: #B0B8C4;
+        }
+
+        .cta-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+            margin-bottom: 24px;
+            text-align: center;
+            text-decoration: none;
+        }
+        .cta-qrcg { background: var(--qrcg-primary); color: #fff; }
+        .cta-qrcg:hover { background: var(--qrcg-primary-dark); }
+        .cta-bitly { background: var(--bitly-blue); color: #fff; }
+        .cta-bitly:hover { background: #004ABB; }
+        .cta-outline { background: #fff; color: var(--bitly-blue); border: 2px solid var(--bitly-blue); }
+        .cta-outline:hover { background: #F0F6FF; }
+
+        .features-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--qrcg-muted);
+            margin-bottom: 12px;
+        }
+        .features li {
+            list-style: none;
+            font-size: 13.5px;
+            padding: 6px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .features li::before {
+            content: "✓";
+            color: #00A861;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px dashed #D8DFE8;
+            margin: 16px 0;
+        }
+
+        .bitly-section-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--bitly-blue);
+            margin-bottom: 12px;
+        }
+        .bitly-section-label svg { width: 16px; height: 16px; }
+
+        .features.bitly-features li::before {
+            color: var(--bitly-blue);
+        }
+
+        /* ── UPSELL BANNER (Variant B) ─────────── */
+        .upsell-banner {
+            max-width: 1280px;
+            margin: 0 auto 48px;
+            padding: 0 24px;
+            display: none;
+        }
+        .upsell-inner {
+            background: linear-gradient(135deg, var(--bitly-navy), #0D4A7A);
+            border-radius: var(--card-radius);
+            padding: 40px 48px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            color: #fff;
+        }
+        .upsell-inner .content { flex: 1; }
+        .upsell-inner h2 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+        .upsell-inner p { font-size: 15px; opacity: 0.85; margin-bottom: 20px; max-width: 520px; }
+        .upsell-features {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .upsell-feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .upsell-feature .icon {
+            background: rgba(255,255,255,0.15);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .upsell-cta {
+            display: inline-block;
+            background: var(--bitly-orange);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            transition: background .2s;
+        }
+        .upsell-cta:hover { background: #D4551E; }
+        .upsell-graphic {
+            flex-shrink: 0;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── COMPARE TABLE (Variant C) ─────────── */
+        .compare-section {
+            max-width: 1000px;
+            margin: 0 auto 60px;
+            padding: 0 24px;
+            display: none;
+        }
+        .compare-section h2 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .compare-section > p {
+            text-align: center;
+            color: var(--qrcg-muted);
+            margin-bottom: 32px;
+        }
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .compare-table th, .compare-table td {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #EEF1F5;
+        }
+        .compare-table th {
+            background: var(--bitly-navy);
+            color: #fff;
+            font-weight: 600;
+        }
+        .compare-table th:first-child { border-radius: 0; }
+        .compare-table td:first-child { font-weight: 600; }
+        .compare-table tr:last-child td { border-bottom: none; }
+        .check { color: #00A861; font-weight: 700; }
+        .cross { color: #C0C8D4; }
+        .highlight-col { background: #F0F6FF; }
+
+        /* ── INTEREST MODAL ────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+        }
+        .modal h3 { font-size: 22px; margin-bottom: 8px; }
+        .modal p { font-size: 14px; color: var(--qrcg-muted); margin-bottom: 20px; }
+        .modal input, .modal select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #D8DFE8;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+        .modal input:focus, .modal select:focus {
+            outline: none;
+            border-color: var(--bitly-blue);
+        }
+        .modal-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--bitly-blue);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            background: none; border: none;
+            font-size: 20px; cursor: pointer;
+            color: var(--qrcg-muted);
+        }
+        .modal .success-state { display: none; text-align: center; padding: 20px 0; }
+        .modal .success-state .checkmark {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: #E6FFF5; margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+        }
+
+        /* ── ANALYTICS PANEL ───────────────────── */
+        .analytics-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bitly-navy);
+            color: #fff;
+            padding: 16px 40px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            font-size: 13px;
+            z-index: 99;
+            transform: translateY(100%);
+            transition: transform .3s;
+        }
+        .analytics-panel.show { transform: translateY(0); }
+        .analytics-panel .stat { display: flex; flex-direction: column; gap: 2px; }
+        .analytics-panel .stat-value { font-size: 20px; font-weight: 700; color: var(--bitly-orange); }
+        .analytics-panel .stat-label { font-size: 11px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.5px; }
+        .analytics-toggle {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: var(--bitly-navy);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        /* ── RESPONSIVE ────────────────────────── */
+        @media (max-width: 960px) {
+            .pricing-grid { grid-template-columns: 1fr; max-width: 420px; }
+            .upsell-inner { flex-direction: column; text-align: center; padding: 32px 24px; }
+            .upsell-features { justify-content: center; }
+            .upsell-graphic { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAV ────────────────────────────────────────── -->
+<nav>
+    <div class="logo">
+        <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="#00BFFF"/><rect x="5" y="5" width="7" height="7" rx="1" fill="#fff"/><rect x="16" y="5" width="7" height="7" rx="1" fill="#fff"/><rect x="5" y="16" width="7" height="7" rx="1" fill="#fff"/><circle cx="19.5" cy="19.5" r="3.5" fill="#fff"/></svg>
+        QR Code Generator
+    </div>
+    <div class="nav-links">
+        <a href="#">Solutions</a>
+        <a href="#">QR Codes</a>
+        <a href="#">Resources</a>
+        <a href="#" class="nav-cta">Get Started</a>
+    </div>
+</nav>
+
+<!-- ── EXPERIMENT VARIANT SELECTOR ────────────────── -->
+<div class="experiment-bar">
+    <strong>🧪 A/B Test Prototype</strong>
+    <span>Select variant:</span>
+    <button class="variant-btn active" onclick="showVariant('A')">A – Bundle Card</button>
+    <button class="variant-btn" onclick="showVariant('B')">B – Upsell Banner</button>
+    <button class="variant-btn" onclick="showVariant('C')">C – Comparison Table</button>
+    <button class="variant-btn" onclick="showVariant('D')">D – Growth Nudge (Inline)</button>
+    <button class="analytics-toggle" onclick="toggleAnalytics()" style="position:static; margin-left:auto;">📊 Mock Analytics</button>
+</div>
+
+<!-- ── HERO ───────────────────────────────────────── -->
+<section class="hero">
+    <h1>Choose the plan that's right for you</h1>
+    <p>Create, manage, and track QR codes that drive results. Start free, upgrade anytime.</p>
+    <div class="billing-toggle">
+        <button class="active" onclick="setBilling('annual', this)">Annual <span class="save-badge">Save 50%</span></button>
+        <button onclick="setBilling('monthly', this)">Monthly</button>
+    </div>
+</section>
+
+<!-- ── PRICING CARDS ─────────────────────────────── -->
+<div class="pricing-grid" id="pricingGrid">
+
+    <!-- Starter -->
+    <div class="card" id="card-starter">
+        <div class="plan-name">Starter</div>
+        <div class="plan-desc">Best for individuals</div>
+        <div class="price"><span class="currency">$</span>9<span class="period">.99/mo</span></div>
+        <div class="price-note">Billed annually at $119.88/yr</div>
+        <a href="#" class="cta-btn cta-qrcg">Get Started</a>
+        <div class="features-label">What's included</div>
+        <ul class="features">
+            <li>2 Dynamic QR Codes</li>
+            <li>10,000 scans</li>
+            <li>2 user seats</li>
+            <li>QR Code customization</li>
+            <li>Scan analytics</li>
+        </ul>
+    </div>
+
+    <!-- Advanced (featured) -->
+    <div class="card featured" id="card-advanced">
+        <span class="badge popular">Most Popular</span>
+        <div class="plan-name">Advanced</div>
+        <div class="plan-desc">For growing teams</div>
+        <div class="price"><span class="currency">$</span>15<span class="period">.99/mo</span></div>
+        <div class="price-note">Billed annually at $191.88/yr</div>
+        <a href="#" class="cta-btn cta-qrcg">Get Started</a>
+        <div class="features-label">Everything in Starter, plus</div>
+        <ul class="features">
+            <li>50 Dynamic QR Codes</li>
+            <li>Unlimited scans</li>
+            <li>100 bulk QR creation</li>
+            <li>3,000 API requests/mo</li>
+            <li>2 user seats</li>
+        </ul>
+    </div>
+
+    <!-- Professional -->
+    <div class="card" id="card-professional">
+        <div class="plan-name">Professional</div>
+        <div class="plan-desc">For industry leaders</div>
+        <div class="price"><span class="currency">$</span>46<span class="period">.99/mo</span></div>
+        <div class="price-note">Billed annually at $563.88/yr</div>
+        <a href="#" class="cta-btn cta-qrcg">Get Started</a>
+        <div class="features-label">Everything in Advanced, plus</div>
+        <ul class="features">
+            <li>250 Dynamic QR Codes</li>
+            <li>500 bulk QR creation</li>
+            <li>10,000 API requests/mo</li>
+            <li>5 user seats</li>
+            <li>Premium support</li>
+        </ul>
+    </div>
+
+    <!-- VARIANT A: Bundle Card -->
+    <div class="card bundle" id="card-bundle" style="display:none;">
+        <span class="badge best-value">Best Value – Bundle</span>
+        <div class="plan-name" style="display:flex;align-items:center;gap:8px;">
+            Advanced + Bitly Growth
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0058DD"/><path d="M6 10.5L5 7h10l-1 3.5H6zm1.5 1.5h5L11 15H9l-1.5-3z" fill="#fff"/></svg>
+        </div>
+        <div class="plan-desc">QR codes + branded short links in one plan</div>
+        <div class="price"><span class="currency">$</span>39<span class="period">.99/mo</span></div>
+        <div class="price-note"><span class="original">$45.98/mo</span> – save $71.88/yr</div>
+        <a href="#" class="cta-btn cta-bitly" onclick="openModal(event)">Get the Bundle</a>
+
+        <div class="features-label">QR Code Generator Advanced</div>
+        <ul class="features">
+            <li>50 Dynamic QR Codes</li>
+            <li>Unlimited scans</li>
+            <li>100 bulk QR creation</li>
+            <li>3,000 API requests/mo</li>
+        </ul>
+
+        <hr class="section-divider">
+
+        <div class="bitly-section-label">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0058DD"/><path d="M5 8.4l-0.8-2.8h7.6l-0.8 2.8H5zm1.2 1.2h3.6L8.8 12H7.2l-1-2.4z" fill="#fff"/></svg>
+            Bitly Growth included
+        </div>
+        <ul class="features bitly-features">
+            <li>500 branded short links/mo</li>
+            <li>10 QR Codes via Bitly</li>
+            <li>Custom branded domain</li>
+            <li>UTM builder & campaign tracking</li>
+            <li>4 months click data history</li>
+            <li>City-level analytics</li>
+        </ul>
+    </div>
+
+    <!-- VARIANT D: Growth Nudge inline card -->
+    <div class="card bundle-upgrade" id="card-nudge" style="display:none;">
+        <span class="badge new">New</span>
+        <div class="plan-name">Supercharge with Bitly</div>
+        <div class="plan-desc">Add Bitly's link management to any plan</div>
+        <div style="padding: 20px 0;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:12px;">You're growing. Your links should too.</div>
+            <div style="font-size:13px;color:var(--qrcg-muted);margin-bottom:16px;">
+                QR codes get people to scan. <strong>Bitly</strong> helps you understand what happens next — with branded short links, deep analytics, and campaign tracking.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+                <span style="background:#F0F6FF;color:var(--bitly-blue);padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;">Branded Links</span>
+                <span style="background:#F0F6FF;color:var(--bitly-blue);padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;">Click Analytics</span>
+                <span style="background:#F0F6FF;color:var(--bitly-blue);padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;">UTM Builder</span>
+                <span style="background:#F0F6FF;color:var(--bitly-blue);padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;">Custom Domains</span>
+            </div>
+        </div>
+        <a href="#" class="cta-btn cta-bitly" onclick="openModal(event)" style="margin-bottom:8px;">Add Bitly – from $10/mo</a>
+        <a href="#" class="cta-btn cta-outline" onclick="openModal(event)">Learn More</a>
+    </div>
+</div>
+
+<!-- ── VARIANT B: UPSELL BANNER ──────────────────── -->
+<div class="upsell-banner" id="upsellBanner">
+    <div class="upsell-inner">
+        <div class="content">
+            <h2>🔗 Do more with your QR codes</h2>
+            <p>Pair your QR codes with Bitly's branded short links to create a unified, trackable customer journey from scan to click to conversion.</p>
+            <div class="upsell-features">
+                <div class="upsell-feature">
+                    <div class="icon">🔗</div>
+                    <span>Branded Short Links</span>
+                </div>
+                <div class="upsell-feature">
+                    <div class="icon">📊</div>
+                    <span>Click Analytics</span>
+                </div>
+                <div class="upsell-feature">
+                    <div class="icon">🎯</div>
+                    <span>Campaign Tracking</span>
+                </div>
+                <div class="upsell-feature">
+                    <div class="icon">🌍</div>
+                    <span>Custom Domains</span>
+                </div>
+            </div>
+            <a href="#" class="upsell-cta" onclick="openModal(event)">Explore Bitly + QRCG Bundle →</a>
+        </div>
+        <div class="upsell-graphic">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                <rect x="10" y="10" width="45" height="45" rx="8" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <rect x="65" y="10" width="45" height="45" rx="8" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <rect x="10" y="65" width="45" height="45" rx="8" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <circle cx="87.5" cy="87.5" r="22.5" fill="rgba(0,88,221,0.4)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <path d="M80 87.5h15M87.5 80v15" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- ── VARIANT C: COMPARISON TABLE ───────────────── -->
+<div class="compare-section" id="compareSection">
+    <h2>QR Code Generator vs. QRCG + Bitly</h2>
+    <p>See why power users choose the bundle for end-to-end link management.</p>
+    <table class="compare-table">
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>QRCG Advanced</th>
+                <th class="highlight-col" style="background:#0058DD;">QRCG + Bitly Bundle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Dynamic QR Codes</td><td>50</td><td class="highlight-col">50 + 10 via Bitly</td></tr>
+            <tr><td>Branded Short Links</td><td class="cross">✗ Not included</td><td class="highlight-col check">✓ 500/mo</td></tr>
+            <tr><td>Custom Branded Domain</td><td class="cross">✗ Not included</td><td class="highlight-col check">✓ Included</td></tr>
+            <tr><td>UTM Campaign Builder</td><td class="cross">✗ Not included</td><td class="highlight-col check">✓ Built-in</td></tr>
+            <tr><td>Click & Scan Analytics</td><td>Scan analytics only</td><td class="highlight-col check">✓ Scans + Clicks</td></tr>
+            <tr><td>City-level Geo Data</td><td class="cross">✗ Not included</td><td class="highlight-col check">✓ Included</td></tr>
+            <tr><td>API Access</td><td>3,000 req/mo</td><td class="highlight-col">3,000 + Bitly API</td></tr>
+            <tr><td>Landing Pages</td><td class="cross">✗ Not included</td><td class="highlight-col check">✓ 10 custom pages</td></tr>
+            <tr>
+                <td><strong>Price</strong></td>
+                <td><strong>$15.99/mo</strong></td>
+                <td class="highlight-col"><strong>$39.99/mo</strong> <span style="color:#00A861;font-size:12px;">(save $72/yr)</span></td>
+            </tr>
+        </tbody>
+    </table>
+    <div style="text-align:center;margin-top:24px;">
+        <a href="#" class="cta-btn cta-bitly" onclick="openModal(event)" style="display:inline-block;width:auto;padding:14px 48px;">Get the Bundle →</a>
+    </div>
+</div>
+
+<!-- ── INTEREST CAPTURE MODAL ────────────────────── -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div id="modalForm">
+            <h3>🎉 Interested in the bundle?</h3>
+            <p>We're exploring a QRCG + Bitly plan. Share your info and we'll notify you when it's available — plus you may get early-access pricing.</p>
+            <input type="email" id="emailInput" placeholder="Work email address">
+            <input type="text" placeholder="Company name (optional)">
+            <select id="planInterest">
+                <option value="">What QRCG plan are you on?</option>
+                <option>Free / No plan yet</option>
+                <option>Starter</option>
+                <option>Advanced</option>
+                <option>Professional</option>
+                <option>Enterprise</option>
+            </select>
+            <select id="useCase">
+                <option value="">What interests you most about Bitly?</option>
+                <option>Branded short links</option>
+                <option>Click & scan analytics</option>
+                <option>Campaign tracking / UTMs</option>
+                <option>Custom domains</option>
+                <option>Landing pages</option>
+                <option>All of the above</option>
+            </select>
+            <button class="modal-submit" onclick="submitInterest()">Notify Me</button>
+        </div>
+        <div class="success-state" id="successState">
+            <div class="checkmark">✓</div>
+            <h3>You're on the list!</h3>
+            <p style="color:var(--qrcg-muted);">We'll reach out with early access details. In the meantime, you can <a href="https://bitly.com" style="color:var(--bitly-blue);">explore Bitly</a>.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ── MOCK ANALYTICS PANEL ──────────────────────── -->
+<div class="analytics-panel" id="analyticsPanel">
+    <div style="font-weight:700;margin-right:16px;">📊 Experiment Dashboard (Mock Data)</div>
+    <div class="stat">
+        <div class="stat-value" id="statViews">0</div>
+        <div class="stat-label">Page Views</div>
+    </div>
+    <div class="stat">
+        <div class="stat-value" id="statClicks">0</div>
+        <div class="stat-label">Bundle CTA Clicks</div>
+    </div>
+    <div class="stat">
+        <div class="stat-value" id="statCTR">0%</div>
+        <div class="stat-label">CTR</div>
+    </div>
+    <div class="stat">
+        <div class="stat-value" id="statSignups">0</div>
+        <div class="stat-label">Interest Signups</div>
+    </div>
+    <div class="stat">
+        <div class="stat-value" id="statConversion">0%</div>
+        <div class="stat-label">Signup Rate</div>
+    </div>
+</div>
+
+<script>
+    // ── STATE ──────────────────────────────────────
+    let currentVariant = 'A';
+    let analyticsVisible = false;
+    const stats = { views: 1247, clicks: 0, signups: 0 };
+    const variantStats = {
+        A: { clicks: 187, signups: 43 },
+        B: { clicks: 134, signups: 31 },
+        C: { clicks: 212, signups: 58 },
+        D: { clicks: 156, signups: 39 }
+    };
+
+    // ── VARIANT SWITCHING ──────────────────────────
+    function showVariant(v) {
+        currentVariant = v;
+
+        // Reset all variant-specific elements
+        document.getElementById('card-bundle').style.display = 'none';
+        document.getElementById('card-nudge').style.display = 'none';
+        document.getElementById('upsellBanner').style.display = 'none';
+        document.getElementById('compareSection').style.display = 'none';
+
+        // Reset grid to 3 columns
+        document.getElementById('pricingGrid').style.gridTemplateColumns = 'repeat(auto-fit, minmax(280px, 1fr))';
+        document.getElementById('pricingGrid').style.maxWidth = '1280px';
+
+        // Show variant-specific content
+        if (v === 'A') {
+            document.getElementById('card-bundle').style.display = 'block';
+        } else if (v === 'B') {
+            document.getElementById('upsellBanner').style.display = 'block';
+        } else if (v === 'C') {
+            document.getElementById('compareSection').style.display = 'block';
+        } else if (v === 'D') {
+            document.getElementById('card-nudge').style.display = 'block';
+        }
+
+        // Update active button
+        document.querySelectorAll('.variant-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Update analytics
+        updateAnalytics();
+    }
+
+    // ── BILLING TOGGLE ─────────────────────────────
+    function setBilling(type, btn) {
+        document.querySelectorAll('.billing-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // ── MODAL ──────────────────────────────────────
+    function openModal(e) {
+        e.preventDefault();
+        document.getElementById('modal').classList.add('show');
+        document.getElementById('modalForm').style.display = 'block';
+        document.getElementById('successState').style.display = 'none';
+
+        // Track click
+        stats.clicks++;
+        updateAnalytics();
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.remove('show');
+    }
+
+    function submitInterest() {
+        const email = document.getElementById('emailInput').value;
+        if (!email || !email.includes('@')) {
+            document.getElementById('emailInput').style.borderColor = '#FF4444';
+            return;
+        }
+        document.getElementById('modalForm').style.display = 'none';
+        document.getElementById('successState').style.display = 'block';
+
+        // Track signup
+        stats.signups++;
+        updateAnalytics();
+    }
+
+    // Close modal on overlay click
+    document.getElementById('modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // ── ANALYTICS ──────────────────────────────────
+    function toggleAnalytics() {
+        analyticsVisible = !analyticsVisible;
+        document.getElementById('analyticsPanel').classList.toggle('show', analyticsVisible);
+        if (analyticsVisible) updateAnalytics();
+    }
+
+    function updateAnalytics() {
+        const vs = variantStats[currentVariant];
+        const views = stats.views;
+        const clicks = vs.clicks + stats.clicks;
+        const signups = vs.signups + stats.signups;
+
+        document.getElementById('statViews').textContent = views.toLocaleString();
+        document.getElementById('statClicks').textContent = clicks;
+        document.getElementById('statCTR').textContent = ((clicks / views) * 100).toFixed(1) + '%';
+        document.getElementById('statSignups').textContent = signups;
+        document.getElementById('statConversion').textContent = ((signups / clicks) * 100).toFixed(1) + '%';
+    }
+
+    // ── INIT ───────────────────────────────────────
+    document.getElementById('card-bundle').style.display = 'block';
+    updateAnalytics();
+</script>
+
+</body>
+</html>
